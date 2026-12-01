@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مدير نواقص الماركت والموردين - النسخة الاحترافية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        slate: {
+                            850: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        .fade-in {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-backdrop {
+            background-color: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+        }
+        /* مفتاح التبديل المخصص (Toggle Switch) */
+        .toggle-checkbox:checked {
+            right: auto;
+            left: 2px;
+            border-color: #10b981;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #10b981;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-emerald-500 selection:text-white pb-24 transition-colors duration-200">
+
+    <!-- ========================================================= -->
+    <!-- الشريط العلوي (Top Header)                                -->
+    <!-- ========================================================= -->
+    <header class="bg-slate-900 dark:bg-slate-900/95 text-white sticky top-0 z-30 shadow-md border-b border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <!-- زر العودة يظهر فقط في صفحة تفاصيل المورد -->
+                <button id="backBtn" onclick="navigateHome()" class="hidden w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition flex items-center justify-center text-emerald-400 shrink-0">
+                    <i class="fa-solid fa-arrow-right text-lg"></i>
+                </button>
+                <div id="headerIcon" class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center shadow-inner shrink-0">
+                    <i class="fa-solid fa-store text-lg text-white"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 id="headerTitle" class="font-bold text-base sm:text-lg leading-tight truncate">ماركت الخير</h1>
+                        <!-- مؤشر حالة الحفظ -->
+                        <span id="saveStatusBadge" class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-semibold shrink-0 transition-opacity duration-300">
+                            تم الحفظ ✓
+                        </span>
+                    </div>
+                    <p id="headerSubtitle" class="text-xs text-slate-400 truncate">إدارة الموردين والطلبات الأسبوعية</p>
+                </div>
+            </div>
+
+            <!-- أزرار التحكم العلوية: تبديل الوضع (مدير/موظف) + الوضع الليلي + الإعدادات -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- شارة الدور الحالي وزر التبديل -->
+                <button id="roleSwitchBtn" onclick="handleRoleToggleClick()" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95 border" title="تبديل وضع المدير / الموظف">
+                    <i id="roleIcon" class="fa-solid fa-lock-open"></i>
+                    <span id="roleLabel" class="hidden sm:inline">وضع المدير</span>
+                </button>
+
+                <!-- زر الوضع الليلي -->
+                <button onclick="toggleDarkMode()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition flex items-center justify-center text-slate-300" title="الوضع الليلي / النهاري">
+                    <i id="darkModeIcon" class="fa-solid fa-moon"></i>
+                </button>
+
+                <!-- زر الإعدادات والصلاحيات -->
+                <button onclick="openSettingsModal()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition flex items-center justify-center text-emerald-400 relative" title="الإعدادات وإدارة الصلاحيات">
+                    <i class="fa-solid fa-sliders text-base sm:text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- الحاوية الرئيسية للتطبيق -->
+    <main class="max-w-5xl mx-auto px-4 pt-5">
+
+        <!-- ========================================================= -->
+        <!-- 1. الشاشة الرئيسية: لوحة الموردين (Home View)             -->
+        <!-- ========================================================= -->
+        <section id="homeView" class="fade-in">
+            
+            <!-- بطاقات الإحصائيات السريعة -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
+                <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-truck-field"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">إجمالي الموردين</p>
+                        <p id="statTotalSuppliers" class="text-xl font-extrabold text-slate-800 dark:text-white">0</p>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">موردين لديهم نواقص</p>
+                        <p id="statPendingSuppliers" class="text-xl font-extrabold text-amber-600 dark:text-amber-400">0</p>
+                    </div>
+                </div>
+                <div class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">مجموع المواد الناقصة</p>
+                        <p id="statTotalItems" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شريط البحث، الفلترة حسب التصنيف، وزر إضافة مورد -->
+            <div class="flex flex-col md:flex-row gap-3 mb-5">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="searchInput" oninput="renderSuppliers()" placeholder="ابحث عن مورد، شركة، أو مادة ناقصة..." 
+                           class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl py-3 pr-10 pl-9 text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 shadow-sm transition">
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+                
+                <div class="flex gap-2">
+                    <select id="categoryFilterSelect" onchange="renderSuppliers()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-3.5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-emerald-500 shadow-sm">
+                        <option value="all">جميع التصنيفات</option>
+                        <!-- يتم تعبئة التصنيفات ديناميكياً -->
+                    </select>
+
+                    <button id="addSupplierMainBtn" onclick="handleAddSupplierClick()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold py-3 px-5 rounded-2xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2 shrink-0">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>إضافة مورد</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط تبويب سريع: الكل / لديهم نواقص فقط -->
+            <div class="flex items-center gap-2 mb-4">
+                <button id="filterAllTab" onclick="setSupplierStatusFilter('all')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-emerald-600 transition">
+                    الكل
+                </button>
+                <button id="filterPendingTab" onclick="setSupplierStatusFilter('pending')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-amber-400 transition flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span>لديهم نواقص جاهزة للطلب</span>
+                </button>
+            </div>
+
+            <!-- شبكة بطاقات الموردين -->
+            <div id="suppliersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- يتم توليد البطاقات هنا -->
+            </div>
+
+            <!-- حالة عدم وجود موردين -->
+            <div id="emptySuppliersState" class="hidden text-center py-12 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 px-4">
+                <div class="w-16 h-16 bg-slate-100 dark:bg-slate-800 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                    <i class="fa-solid fa-users-slash"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-700 dark:text-slate-200 mb-1">لا يوجد موردين مطابقين</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">ابدأ بإضافة الموردين والمندوبين لتنظيم نواقص الماركت الأسبوعية.</p>
+                <button onclick="handleAddSupplierClick()" class="bg-emerald-600 text-white font-semibold px-5 py-2.5 rounded-xl text-sm hover:bg-emerald-700 transition">
+                    <i class="fa-solid fa-plus ml-1"></i> إضافة مورد جديد
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. شاشة تفاصيل المورد وقائمة النواقص (Supplier Detail View) -->
+        <!-- ========================================================= -->
+        <section id="supplierDetailView" class="hidden fade-in">
+            
+            <!-- بطاقة معلومات المورد -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-900 dark:bg-slate-800 text-emerald-400 flex items-center justify-center font-bold text-xl shrink-0" id="detailAvatar">
+                        م
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="detailName" class="text-lg font-extrabold text-slate-800 dark:text-white">اسم المورد</h2>
+                            <span id="detailCategoryBadge" class="text-[11px] bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-2.5 py-0.5 rounded-full font-bold">التصنيف</span>
+                            <span id="detailCompany" class="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2.5 py-0.5 rounded-full font-medium">الشركة</span>
+                        </div>
+                        <p id="detailPhone" class="text-sm text-slate-500 dark:text-slate-400 font-mono mt-0.5" dir="ltr">+964 770 000 0000</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100 dark:border-slate-800">
+                    <button onclick="openDirectWhatsApp()" class="flex-1 sm:flex-initial bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-400 font-semibold px-3.5 py-2 rounded-xl text-sm transition flex items-center justify-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>محادثة سريعة</span>
+                    </button>
+                    <button id="editDetailSupplierBtn" onclick="editCurrentSupplier()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 flex items-center justify-center transition" title="تعديل بيانات المورد">
+                        <i class="fa-solid fa-pen text-sm"></i>
+                    </button>
+                    <button id="deleteDetailSupplierBtn" onclick="confirmDeleteCurrentSupplier()" class="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-950/50 hover:bg-red-100 text-red-600 dark:text-red-400 flex items-center justify-center transition" title="حذف المورد">
+                        <i class="fa-solid fa-trash text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- نموذج إضافة مادة ناقصة -->
+            <div id="addItemCardContainer" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-emerald-200 dark:border-emerald-900/60 shadow-sm mb-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-plus text-emerald-600"></i>
+                        <span>إضافة مادة ناقصة إلى القائمة</span>
+                    </h3>
+                    <span id="addItemRestrictedBadge" class="hidden text-[11px] bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-bold">
+                        <i class="fa-solid fa-lock ml-1"></i> مقيد من الإدارة
+                    </span>
+                </div>
+
+                <form id="addItemForm" onsubmit="handleAddItem(event)" class="grid grid-cols-12 gap-2.5">
+                    <!-- اسم المادة -->
+                    <div class="col-span-12 sm:col-span-5">
+                        <input type="text" id="itemNameInput" required placeholder="اسم المادة (مثلاً: زيت طعام، سكر...)" 
+                               class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <!-- الوحدة -->
+                    <div class="col-span-6 sm:col-span-3">
+                        <select id="itemUnitSelect" onchange="toggleCustomUnit()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:border-emerald-500">
+                            <!-- يتم تعبئة الوحدات ديناميكياً -->
+                        </select>
+                        <input type="text" id="customUnitInput" placeholder="اكتب الوحدة..." class="hidden mt-1.5 w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <!-- الكمية -->
+                    <div class="col-span-6 sm:col-span-2">
+                        <div class="flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden h-[42px]">
+                            <button type="button" onclick="adjustInitialQty(-1)" class="w-9 h-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold">-</button>
+                            <input type="number" id="itemQtyInput" value="1" min="1" max="9999" required class="w-full text-center bg-transparent text-sm font-bold focus:outline-none">
+                            <button type="button" onclick="adjustInitialQty(1)" class="w-9 h-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold">+</button>
+                        </div>
+                    </div>
+                    <!-- زر الإضافة -->
+                    <div class="col-span-12 sm:col-span-2">
+                        <button type="submit" id="submitAddItemBtn" class="w-full h-[42px] bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-xl text-sm transition shadow-sm flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>إضافة</span>
+                        </button>
+                    </div>
+                    <!-- ملاحظة خاصة بالمادة (اختياري) -->
+                    <div class="col-span-12">
+                        <input type="text" id="itemNoteInput" placeholder="ملاحظة خاصة بهذه المادة (اختياري، مثلاً: الحجم الكبير / بدون سكر)..." 
+                               class="w-full bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-xl px-3.5 py-2 text-xs focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </form>
+
+                <!-- قسم المواد المعتادة لهذا المورد (سجل الاختيار السريع) -->
+                <div id="historySection" class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 hidden">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt text-amber-500"></i>
+                            <span>المواد المعتادة لهذا المورد (اضغط للإضافة السريعة):</span>
+                        </span>
+                        <button type="button" onclick="clearSupplierHistory()" class="text-[11px] text-slate-400 hover:text-red-500 transition">مسح السجل</button>
+                    </div>
+                    <div id="historyChipsContainer" class="flex flex-wrap gap-1.5">
+                        <!-- شارات المواد السابقة تظهر هنا -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- شريط أدوات قائمة النواقص + بحث داخل القائمة -->
+            <div class="mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                        <span>قائمة النواقص المجمعة</span>
+                        <span id="currentItemsBadge" class="bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold px-2.5 py-0.5 rounded-full">0</span>
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <div class="relative">
+                            <input type="text" id="itemSearchInput" oninput="renderSupplierDetail()" placeholder="بحث في القائمة..." 
+                                   class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl py-1.5 px-3 text-xs w-36 sm:w-44 focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <button id="clearAllItemsBtn" onclick="confirmClearCurrentItems()" class="hidden text-xs text-red-600 dark:text-red-400 hover:bg-red-100 font-semibold flex items-center gap-1 bg-red-50 dark:bg-red-950/50 px-2.5 py-1.5 rounded-xl transition">
+                            <i class="fa-solid fa-broom"></i>
+                            <span>تصفير القائمة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- حاوية عناصر النواقص -->
+                <div id="shortageItemsList" class="space-y-2.5">
+                    <!-- يتم توليد العناصر هنا -->
+                </div>
+
+                <!-- حالة القائمة الفارغة -->
+                <div id="emptyItemsState" class="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-8 text-center">
+                    <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-2 text-xl">
+                        <i class="fa-solid fa-basket-shopping"></i>
+                    </div>
+                    <p class="text-sm font-bold text-slate-600 dark:text-slate-300">قائمة نواقص هذا المورد فارغة حالياً</p>
+                    <p class="text-xs text-slate-400 mt-1">أضف المواد الناقصة من الحقل أعلاه أو اختر من المواد المعتادة لتجميعها.</p>
+                </div>
+            </div>
+
+            <!-- خانة ملاحظات الطلبية العامة -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm mb-6">
+                <label for="orderNotesInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+                    <i class="fa-regular fa-note-sticky text-emerald-600 ml-1"></i>
+                    ملاحظات عامة للمندوب على الطلبية (اختياري):
+                </label>
+                <input type="text" id="orderNotesInput" oninput="saveOrderNotes()" placeholder="مثال: التوصيل صباحاً، الدفع نقداً عند الاستلام، يرجى التأكد من تاريخ الصلاحية..." 
+                       class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:border-emerald-500">
+            </div>
+
+            <!-- شريط الإرسال الثابت في الأسفل -->
+            <div class="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 p-3.5 z-20 shadow-[0_-4px_15px_rgba(0,0,0,0.06)]">
+                <div class="max-w-5xl mx-auto flex items-center gap-2.5">
+                    <button onclick="copyDirectOrderText()" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 font-bold py-3.5 px-4 rounded-2xl transition flex items-center justify-center gap-2 shrink-0" title="نسخ الطلبية مباشرة">
+                        <i class="fa-regular fa-copy text-lg"></i>
+                        <span class="hidden sm:inline text-sm">نسخ</span>
+                    </button>
+                    <button id="sendWhatsAppOrderBtn" onclick="openWhatsAppPreviewModal()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed active:scale-[0.99] text-white font-extrabold py-3.5 px-6 rounded-2xl shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2.5 text-base">
+                        <i class="fa-brands fa-whatsapp text-2xl"></i>
+                        <span id="sendWhatsAppBtnLabel">معاينة وإرسال الطلبية عبر واتساب</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- النوافذ المنبثقة (Modals)                                  -->
+    <!-- ========================================================= -->
+
+    <!-- 1. نافذة إضافة / تعديل مورد -->
+    <div id="supplierModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="supplierModalTitle" class="text-lg font-extrabold text-slate-800 dark:text-white">إضافة مورد جديد</h3>
+                <button onclick="closeSupplierModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="supplierForm" onsubmit="saveSupplier(event)" class="space-y-3.5">
+                <input type="hidden" id="supplierIdInput">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">اسم المورد أو المندوب <span class="text-red-500">*</span></label>
+                    <input type="text" id="supplierNameInput" required placeholder="مثال: أبو علي - مندوب الألبان" 
+                           class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">التصنيف</label>
+                        <select id="supplierCategoryInput" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                            <!-- يعبأ ديناميكياً -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">الشركة (اختياري)</label>
+                        <input type="text" id="supplierCompanyInput" placeholder="مثال: المراعي" 
+                               class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">رقم الواتساب <span class="text-red-500">*</span></label>
+                    <div class="flex gap-2" dir="ltr">
+                        <select id="countryCodeSelect" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2.5 text-sm font-mono font-semibold focus:outline-none focus:border-emerald-500">
+                            <option value="964">+964 🇮🇶</option>
+                            <option value="966">+966 🇸🇦</option>
+                            <option value="971">+971 🇦🇪</option>
+                            <option value="962">+962 🇯🇴</option>
+                            <option value="965">+965 🇰🇼</option>
+                            <option value="974">+974 🇶🇦</option>
+                            <option value="973">+973 🇧🇭</option>
+                            <option value="968">+968 🇴🇲</option>
+                            <option value="20">+20 🇪🇬</option>
+                            <option value="961">+961 🇱🇧</option>
+                            <option value="963">+963 🇸🇾</option>
+                            <option value="970">+970 🇵🇸</option>
+                            <option value="967">+967 🇾🇪</option>
+                            <option value="212">+212 🇲🇦</option>
+                            <option value="213">+213 🇩🇿</option>
+                            <option value="216">+216 🇹🇳</option>
+                        </select>
+                        <input type="tel" id="supplierPhoneInput" required placeholder="7701234567" 
+                               class="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">سيتم تنظيف الرقم تلقائياً (حتى لو كتبته بصفر في البداية مثل 0770...)</p>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeSupplierModal()" class="flex-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-bold py-2.5 rounded-xl text-sm transition">إلغاء</button>
+                    <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition shadow-md shadow-emerald-600/20">حفظ المورد</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. نافذة تعديل مادة في القائمة -->
+    <div id="editItemModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl fade-in border border-slate-200 dark:border-slate-800">
+            <h3 class="text-lg font-extrabold text-slate-800 dark:text-white mb-4">تعديل تفاصيل المادة</h3>
+            <form onsubmit="saveEditedItem(event)" class="space-y-3.5">
+                <input type="hidden" id="editItemIdInput">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">اسم المادة</label>
+                    <input type="text" id="editItemNameInput" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">الكمية</label>
+                        <input type="number" id="editItemQtyInput" min="1" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">الوحدة</label>
+                        <input type="text" id="editItemUnitInput" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">ملاحظة المادة (اختياري)</label>
+                    <input type="text" id="editItemNoteInput" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeEditItemModal()" class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold py-2.5 rounded-xl text-sm">إلغاء</button>
+                    <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">تحديث</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. نافذة معاينة وإرسال رسالة الواتساب -->
+    <div id="whatsappPreviewModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl fade-in flex flex-col max-h-[90vh] border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center text-xl">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-800 dark:text-white">معاينة رسالة الطلبية</h3>
+                        <p id="previewRecipientPhone" class="text-xs text-slate-500 font-mono" dir="ltr">+964 ...</p>
+                    </div>
+                </div>
+                <button onclick="closeWhatsAppPreviewModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- نص الرسالة القابل للمعاينة -->
+            <div class="bg-[#e5ddd5] dark:bg-slate-950 p-3.5 rounded-2xl mb-4 overflow-y-auto flex-1 border border-slate-200 dark:border-slate-800">
+                <div class="bg-[#dcf8c6] dark:bg-emerald-950/90 text-slate-800 dark:text-slate-100 p-3.5 rounded-2xl rounded-tr-none shadow-sm text-sm leading-relaxed whitespace-pre-wrap font-medium" id="whatsappMessagePreviewBox"></div>
+            </div>
+
+            <!-- خيار تصفير القائمة بعد الإرسال -->
+            <label id="resetAfterSendContainer" class="flex items-center gap-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 p-3 rounded-xl mb-4 cursor-pointer select-none">
+                <input type="checkbox" id="resetAfterSendCheckbox" checked class="w-4 h-4 accent-emerald-600 rounded">
+                <span class="text-xs font-semibold text-amber-900 dark:text-amber-300">تصفير قائمة النواقص الحالية بعد الإرسال وحفظها في سجل الطلبيات</span>
+            </label>
+
+            <!-- أزرار الإرسال والنسخ -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button onclick="copyMessageText()" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 active:scale-95 text-slate-800 dark:text-slate-200 font-bold py-3 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>نسخ نص الرسالة</span>
+                </button>
+                <button onclick="executeWhatsAppSend()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold py-3 px-4 rounded-xl text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span>فتح واتساب وإرسال</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 4. نافذة الإعدادات وإدارة الصلاحيات الشاملة (4 تبويبات)   -->
+    <!-- ========================================================= -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full shadow-2xl fade-in flex flex-col max-h-[92vh] border border-slate-200 dark:border-slate-800 overflow-hidden">
+            
+            <!-- رأس نافذة الإعدادات -->
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-white">الإعدادات وإدارة الصلاحيات</h3>
+                        <p class="text-xs text-slate-500">تحكم كامل في صلاحيات الموظفين، قالب واتساب، والبيانات</p>
+                    </div>
+                </div>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- شريط التبويبات (4 تبويبات) -->
+            <div class="flex border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 overflow-x-auto shrink-0">
+                <button onclick="switchSettingsTab('permissions')" id="tabBtn_permissions" class="settings-tab-btn flex-1 py-3 px-3 text-xs sm:text-sm font-bold border-b-2 border-emerald-600 text-emerald-600 whitespace-nowrap flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>الصلاحيات والأمان</span>
+                </button>
+                <button onclick="switchSettingsTab('store')" id="tabBtn_store" class="settings-tab-btn flex-1 py-3 px-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap flex items-center justify-center gap-1.5">
+                    <i class="fa-brands fa-whatsapp"></i>
+                    <span>المتجر والرسائل</span>
+                </button>
+                <button onclick="switchSettingsTab('units')" id="tabBtn_units" class="settings-tab-btn flex-1 py-3 px-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-tags"></i>
+                    <span>الوحدات والأقسام</span>
+                </button>
+                <button onclick="switchSettingsTab('backup')" id="tabBtn_backup" class="settings-tab-btn flex-1 py-3 px-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-database"></i>
+                    <span>النسخ والسجل</span>
+                </button>
+            </div>
+
+            <!-- محتوى التبويبات -->
+            <div class="p-5 overflow-y-auto flex-1 space-y-5">
+
+                <!-- ------------------------------------------------------- -->
+                <!-- التبويب 1: إدارة الصلاحيات والأمان (Permissions)          -->
+                <!-- ------------------------------------------------------- -->
+                <div id="tabContent_permissions" class="settings-tab-content space-y-4">
+                    
+                    <!-- تنبيه في حال كان المستخدم في وضع الموظف -->
+                    <div id="employeeLockBanner" class="hidden bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-lock text-amber-600 text-xl"></i>
+                            <div>
+                                <h4 class="text-sm font-extrabold text-amber-900 dark:text-amber-300">أنت الآن في وضع الموظف / الكاشير</h4>
+                                <p class="text-xs text-amber-700 dark:text-amber-400">لتعديل الصلاحيات أو إعدادات الأمان، يرجى فتح وضع المدير برمز PIN.</p>
+                            </div>
+                        </div>
+                        <button onclick="promptAdminPinUnlock()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs shrink-0">
+                            دخول المدير
+                        </button>
+                    </div>
+
+                    <!-- لوحة تحكم المدير (تكون مقفلة إذا كان وضع الموظف نشطاً) -->
+                    <div id="adminSecurityControls" class="space-y-4">
+                        <!-- إعداد رمز PIN للمدير والتبديل بين الأوضاع -->
+                        <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                                <div>
+                                    <h4 class="text-sm font-extrabold text-slate-800 dark:text-white flex items-center gap-1.5">
+                                        <i class="fa-solid fa-key text-emerald-600"></i>
+                                        <span>رمز الحماية للمدير (PIN Code)</span>
+                                    </h4>
+                                    <p class="text-xs text-slate-500 mt-0.5">يُستخدم لقفل صلاحيات المدير عند تسليم الجهاز للكاشير أو الموظف.</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input type="password" id="adminPinInput" maxlength="4" pattern="\d{4}" placeholder="4 أرقام" 
+                                           class="w-24 text-center font-mono font-bold tracking-widest bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl py-2 px-2 text-sm focus:outline-none focus:border-emerald-500">
+                                    <button onclick="saveAdminPin()" class="bg-slate-900 dark:bg-emerald-600 hover:opacity-90 text-white font-bold px-3.5 py-2 rounded-xl text-xs">
+                                        حفظ الرمز
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between pt-3 border-t border-slate-200/80 dark:border-slate-700">
+                                <span class="text-xs font-bold text-slate-700 dark:text-slate-300">الوضع النشط حالياً على هذا الجهاز:</span>
+                                <div class="flex bg-slate-200 dark:bg-slate-900 p-1 rounded-xl">
+                                    <button type="button" id="setRoleAdminBtn" onclick="setAppRole('admin')" class="px-3 py-1 rounded-lg text-xs font-bold transition">مدير 🔓</button>
+                                    <button type="button" id="setRoleEmployeeBtn" onclick="setAppRole('employee')" class="px-3 py-1 rounded-lg text-xs font-bold transition">موظف / كاشير 🔒</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- مفاتيح الصلاحيات الثمانية للموظف / الكاشير -->
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+                            <div class="p-3.5 bg-slate-50/80 dark:bg-slate-800/40 rounded-t-2xl flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">صلاحيات الموظف / الكاشير (عند تفعيل وضع الموظف):</span>
+                                <button onclick="resetDefaultPermissions()" class="text-[11px] text-emerald-600 hover:underline font-bold">استعادة الافتراضي</button>
+                            </div>
+
+                            <!-- الصلاحية 1 -->
+                            <div class="p-3.5 flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200">1. إضافة وتعديل الموردين</p>
+                                    <p class="text-xs text-slate-500">السماح بإضافة موردين جدد أو تعديل أرقامهم</p>
+                                </div>
+                                <input type="checkbox" id="perm_manageSuppliers" onchange="updatePermission('manageSuppliers', this.checked)" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                            </div>
+
+                            <!-- الصلاحية 2 -->
+                            <div class="p-3.5 flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200">2. حذف الموردين</p>
+                                    <p class="text-xs text-slate-500">السماح بحذف مورد من النظام نهائياً</p>
+                                </div>
+                                <input type="checkbox" id="perm_deleteSuppliers" onchange="updatePermission('deleteSuppliers', this.checked)" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                            </div>
+
+                            <!-- الصلاحية 3 -->
+                            <div class="p-3.5 flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200">3. إضافة مواد لقائمة النواقص</p>
+                                    <p class="text-xs text-slate-500">السماح بتسجيل نواقص جديدة داخل صفحة المورد</p>
+                                </div>
+                                <input type="checkbox" id="perm_addItems" onchange="updatePermission('addItems', this.checked)" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                            </div>
+
+                            <!-- الصلاحية 4 -->
+                            <div class="p-3.5 flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200">4. تعديل الكميات (+ / -)</p>
+                                    <p class="text-xs text-slate-500">السماح بزيادة أو إنقاص كميات المواد المضافة</p>
+                                </div>
+                                <input type="checkbox" id="perm_editQuantities" onchange="updatePermission('editQuantities', this.checked)" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                            </div>
+
+                            <!-- الصلاحية 5 -->
+                            <div class="p-3.5 flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200">5. حذف مواد أو تصفير القائمة</p>
+                                    <p class="text-xs text-slate-500">السماح بحذف مادة من القائمة أو مسح القائمة بالكامل</p>
+                                </div>
+                                <input type="checkbox" id="perm_deleteItems" onchange="updatePermission('deleteItems', this.checked)" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                            </div>
+
+                            <!-- الصلاحية 6 -->
+                            <div class="p-3.5 flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200">6. إرسال الطلبيات عبر واتساب</p>
+                                    <p class="text-xs text-slate-500">السماح باعتماد الطلبية وإرسالها للمندوب على واتساب</p>
+                                </div>
+                                <input type="checkbox" id="perm_sendWhatsApp" onchange="updatePermission('sendWhatsApp', this.checked)" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                            </div>
+
+                            <!-- الصلاحية 7 -->
+                            <div class="p-3.5 flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200">7. تعديل الملاحظات وتفاصيل المواد</p>
+                                    <p class="text-xs text-slate-500">السماح بكتابة ملاحظات للمندوب أو تعديل اسم المادة</p>
+                                </div>
+                                <input type="checkbox" id="perm_editNotes" onchange="updatePermission('editNotes', this.checked)" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                            </div>
+
+                            <!-- الصلاحية 8 -->
+                            <div class="p-3.5 flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200">8. النسخ الاحتياطي وإدارة البيانات</p>
+                                    <p class="text-xs text-slate-500">السماح بتصدير أو استيراد النسخ الاحتياطية ومسح البيانات</p>
+                                </div>
+                                <input type="checkbox" id="perm_manageBackup" onchange="updatePermission('manageBackup', this.checked)" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ------------------------------------------------------- -->
+                <!-- التبويب 2: إعدادات المتجر وقالب رسائل واتساب            -->
+                <!-- ------------------------------------------------------- -->
+                <div id="tabContent_store" class="settings-tab-content hidden space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">اسم الماركت</label>
+                            <input type="text" id="set_marketName" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">رقم هاتف الماركت (اختياري)</label>
+                            <input type="text" id="set_marketPhone" placeholder="0770..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">عنوان الماركت (يظهر في الرسالة)</label>
+                            <input type="text" id="set_marketAddress" placeholder="مثال: كركوك - حي الواسطي" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">مفتاح الدولة الافتراضي</label>
+                            <select id="set_defaultCountryCode" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm font-mono focus:outline-none focus:border-emerald-500" dir="ltr">
+                                <option value="964">+964 (العراق)</option>
+                                <option value="966">+966 (السعودية)</option>
+                                <option value="971">+971 (الإمارات)</option>
+                                <option value="962">+962 (الأردن)</option>
+                                <option value="965">+965 (الكويت)</option>
+                                <option value="974">+974 (قطر)</option>
+                                <option value="20">+20 (مصر)</option>
+                                <option value="961">+961 (لبنان)</option>
+                                <option value="963">+963 (سوريا)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
+                        <h4 class="text-sm font-extrabold text-slate-800 dark:text-white">تخصيص قالب رسالة واتساب</h4>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">نص الترحيب الافتتاحي</label>
+                            <input type="text" id="set_waGreeting" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">نص الخاتمة</label>
+                            <input type="text" id="set_waFooter" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                            <label class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 p-2.5 rounded-xl cursor-pointer">
+                                <input type="checkbox" id="set_waShowDate" class="w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-xs font-bold">إظهار التاريخ في الرسالة</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 p-2.5 rounded-xl cursor-pointer">
+                                <input type="checkbox" id="set_waNumbered" class="w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-xs font-bold">ترقيم المواد (1، 2، 3...)</span>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">سلوك القائمة الافتراضي بعد الإرسال</label>
+                            <select id="set_afterSendBehavior" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                                <option value="ask_checked">تفعيل خيار التصفير تلقائياً (مع إمكانية إلغائه)</option>
+                                <option value="ask_unchecked">عدم تفعيل التصفير تلقائياً (الإبقاء على القائمة)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button onclick="saveStoreAndTemplateSettings()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
+                        حفظ إعدادات المتجر والرسائل
+                    </button>
+                </div>
+
+                <!-- ------------------------------------------------------- -->
+                <!-- التبويب 3: إدارة الوحدات والأقسام                       -->
+                <!-- ------------------------------------------------------- -->
+                <div id="tabContent_units" class="settings-tab-content hidden space-y-5">
+                    <!-- إدارة الوحدات -->
+                    <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <h4 class="text-sm font-extrabold text-slate-800 dark:text-white mb-2">وحدات القياس المتاحة</h4>
+                        <div class="flex gap-2 mb-3">
+                            <input type="text" id="newUnitInput" placeholder="أضف وحدة جديدة (مثلاً: طبلية، صندوق)..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+                            <button onclick="addCustomUnitOption()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs">إضافة</button>
+                        </div>
+                        <div id="settingsUnitsList" class="flex flex-wrap gap-2">
+                            <!-- شارات الوحدات -->
+                        </div>
+                    </div>
+
+                    <!-- إدارة تصنيفات الموردين -->
+                    <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <h4 class="text-sm font-extrabold text-slate-800 dark:text-white mb-2">تصنيفات الموردين</h4>
+                        <div class="flex gap-2 mb-3">
+                            <input type="text" id="newCategoryInput" placeholder="أضف تصنيفاً جديداً (مثلاً: مجمدات، مخابز)..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+                            <button onclick="addCustomCategoryOption()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-xs">إضافة</button>
+                        </div>
+                        <div id="settingsCategoriesList" class="flex flex-wrap gap-2">
+                            <!-- شارات التصنيفات -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ------------------------------------------------------- -->
+                <!-- التبويب 4: النسخ الاحتياطي وسجل الطلبيات المرسلة        -->
+                <!-- ------------------------------------------------------- -->
+                <div id="tabContent_backup" class="settings-tab-content hidden space-y-5">
+                    
+                    <!-- النسخ الاحتياطي -->
+                    <div id="backupActionsContainer" class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+                        <h4 class="text-sm font-extrabold text-slate-800 dark:text-white">النسخ الاحتياطي والاستعادة</h4>
+                        <p class="text-xs text-slate-500">احفظ جميع بياناتك (الموردين، القوائم، الإعدادات، والسجل) في ملف خارجي آمن.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button onclick="exportBackupJSON()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-slate-700 dark:text-slate-200 font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-download text-emerald-600"></i>
+                                <span>تصدير نسخة احتياطية (JSON)</span>
+                            </button>
+                            <label class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500 text-slate-700 dark:text-slate-200 font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+                                <i class="fa-solid fa-upload text-blue-600"></i>
+                                <span>استيراد نسخة احتياطية</span>
+                                <input type="file" id="importFileInput" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                            </label>
+                        </div>
+                        <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex flex-wrap justify-between gap-2">
+                            <button onclick="confirmResetDemoData()" class="text-xs text-amber-600 hover:underline font-bold">تحميل البيانات التجريبية</button>
+                            <button onclick="confirmClearAllSystemData()" class="text-xs text-red-600 hover:underline font-bold">مسح جميع البيانات بالكامل</button>
+                        </div>
+                    </div>
+
+                    <!-- سجل الطلبيات المرسلة سابقاً -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="text-sm font-extrabold text-slate-800 dark:text-white flex items-center gap-1.5">
+                                <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i>
+                                <span>سجل الطلبيات المرسلة سابقاً</span>
+                            </h4>
+                            <button onclick="confirmClearOrderLogs()" class="text-xs text-slate-400 hover:text-red-500">مسح السجل</button>
+                        </div>
+                        <div id="orderLogsList" class="space-y-2 max-h-60 overflow-y-auto">
+                            <!-- يتم عرض السجل هنا -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. نافذة إدخال رمز PIN للمدير -->
+    <div id="pinPromptModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xs w-full p-6 shadow-2xl fade-in text-center border border-slate-200 dark:border-slate-800">
+            <div class="w-12 h-12 rounded-2xl bg-slate-900 text-emerald-400 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-800 dark:text-white mb-1">دخول وضع المدير</h3>
+            <p class="text-xs text-slate-500 mb-4">أدخل رمز الحماية المكون من 4 أرقام</p>
+            <form onsubmit="verifyAdminPin(event)">
+                <input type="password" id="pinVerifyInput" maxlength="4" inputmode="numeric" required placeholder="••••" 
+                       class="w-full text-center font-mono text-2xl tracking-[0.5em] bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-2xl py-3 mb-4 focus:outline-none focus:border-emerald-500">
+                <div class="flex gap-2">
+                    <button type="button" onclick="closePinPromptModal()" class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold py-2.5 rounded-xl text-sm">إلغاء</button>
+                    <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">تأكيد</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. نافذة تأكيد مخصصة (بديل احترافي لـ confirm) -->
+    <div id="customConfirmModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl fade-in text-center border border-slate-200 dark:border-slate-800">
+            <div class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-950/60 text-red-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirmTitle" class="text-lg font-extrabold text-slate-800 dark:text-white mb-1">تأكيد الإجراء</h3>
+            <p id="confirmMessage" class="text-sm text-slate-500 dark:text-slate-400 mb-5">هل أنت متأكد من المتابعة؟</p>
+            <div class="flex gap-2.5">
+                <button onclick="closeConfirmModal()" class="flex-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-bold py-2.5 rounded-xl text-sm transition">إلغاء</button>
+                <button id="confirmActionBtn" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm transition">نعم، متأكد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار منبثق (Toast Notification) -->
+    <div id="toastNotification" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 w-max max-w-[92vw]">
+        <div class="bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 border border-slate-700">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i>
+            <span id="toastText" class="truncate">تم الحفظ بنجاح</span>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- البرمجة والمنطق المتكامل (JavaScript)                     -->
+    <!-- ========================================================= -->
+    <script>
+        const STORAGE_KEY = 'market_shortage_pro_v2';
+
+        // الصلاحيات الافتراضية للموظف / الكاشير
+        const DEFAULT_PERMISSIONS = {
+            manageSuppliers: true,   // إضافة وتعديل الموردين
+            deleteSuppliers: false,  // حذف الموردين (مقيد افتراضياً للموظف)
+            addItems: true,          // إضافة مواد لقائمة النواقص
+            editQuantities: true,    // تعديل الكميات (+ / -)
+            deleteItems: true,       // حذف مواد أو تصفير القائمة
+            sendWhatsApp: true,      // إرسال الطلبيات عبر واتساب
+            editNotes: true,         // تعديل الملاحظات وتفاصيل المواد
+            manageBackup: false      // النسخ الاحتياطي ومسح البيانات (مقيد افتراضياً)
+        };
+
+        // الإعدادات الافتراضية
+        const DEFAULT_SETTINGS = {
+            marketName: 'ماركت الخير',
+            marketPhone: '',
+            marketAddress: '',
+            defaultCountryCode: '964',
+            waGreeting: 'السلام عليكم ورحمة الله وبركاته 🌹',
+            waFooter: 'يرجى تأكيد استلام الطلبية وموعد التوصيل، وشكراً جزيلاً لكم 🙏',
+            waShowDate: true,
+            waNumbered: true,
+            afterSendBehavior: 'ask_checked',
+            darkMode: false,
+            role: 'admin', // 'admin' أو 'employee'
+            adminPin: '',  // رمز PIN مكون من 4 أرقام
+            permissions: { ...DEFAULT_PERMISSIONS },
+            units: ['كرتون', 'قطعة', 'درزن', 'علبة', 'كيس', 'كيلو', 'باكيت', 'سيت', 'صندوق'],
+            categories: ['مواد غذائية', 'مشروبات وعصائر', 'ألبان وأجبان', 'منظفات', 'حلويات ومقرمشات', 'خضروات وفواكه', 'أخرى']
+        };
+
+        // الحالة الرئيسية للتطبيق
+        let appState = {
+            settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+            suppliers: [],
+            orderLogs: [],
+            activeSupplierId: null,
+            supplierStatusFilter: 'all' // 'all' أو 'pending'
+        };
+
+        let pendingConfirmCallback = null;
+
+        // بيانات تجريبية أولية
+        const DEMO_SUPPLIERS = [
+            {
+                id: 'sup_demo_1',
+                name: 'أبو علي - مندوب الألبان والعصائر',
+                category: 'ألبان وأجبان',
+                company: 'شركة المراعي',
+                countryCode: '964',
+                phone: '7701234567',
+                notes: 'التوصيل صباحاً قبل الساعة 11',
+                items: [
+                    { id: 'i_1', name: 'حليب كامل الدسم 1 لتر', qty: 4, unit: 'كرتون', note: '' },
+                    { id: 'i_2', name: 'لبن عيران كبير', qty: 6, unit: 'سيت', note: 'تاريخ إنتاج جديد' },
+                    { id: 'i_3', name: 'جبنة مثلثات 16 قطعة', qty: 2, unit: 'درزن', note: '' }
+                ],
+                history: [
+                    { name: 'حليب كامل الدسم 1 لتر', unit: 'كرتون' },
+                    { name: 'لبن عيران كبير', unit: 'سيت' },
+                    { name: 'جبنة مثلثات 16 قطعة', unit: 'درزن' },
+                    { name: 'عصير برتقال طبيعي', unit: 'كرتون' },
+                    { name: 'قشطة طازجة', unit: 'علبة' }
+                ]
+            },
+            {
+                id: 'sup_demo_2',
+                name: 'حسين - مخزن المواد الغذائية',
+                category: 'مواد غذائية',
+                company: 'تجارة عامة',
+                countryCode: '964',
+                phone: '7809876543',
+                notes: '',
+                items: [
+                    { id: 'i_4', name: 'زيت طبخ 1.5 لتر', qty: 5, unit: 'كرتون', note: '' },
+                    { id: 'i_5', name: 'سكر أبيض ناعم 5 كيلو', qty: 10, unit: 'كيس', note: '' }
+                ],
+                history: [
+                    { name: 'زيت طبخ 1.5 لتر', unit: 'كرتون' },
+                    { name: 'سكر أبيض ناعم 5 كيلو', unit: 'كيس' },
+                    { name: 'رز بسمتي هندي 10 كيلو', unit: 'كيس' },
+                    { name: 'معجون طماطم 800 غم', unit: 'كرتون' }
+                ]
+            }
+        ];
+
+        // =========================================================
+        // 1. محرك الحفظ الآمن (Safe Storage Wrapper)
+        // =========================================================
+        const SafeStorage = {
+            load() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) {
+                        appState.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+                        appState.suppliers = JSON.parse(JSON.stringify(DEMO_SUPPLIERS));
+                        appState.orderLogs = [];
+                        this.save(false);
+                        return;
+                    }
+                    const parsed = JSON.parse(raw);
+                    appState.settings = {
+                        ...JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+                        ...(parsed.settings || {}),
+                        permissions: {
+                            ...DEFAULT_PERMISSIONS,
+                            ...((parsed.settings && parsed.settings.permissions) || {})
+                        }
+                    };
+                    appState.suppliers = Array.isArray(parsed.suppliers) ? parsed.suppliers : [];
+                    appState.orderLogs = Array.isArray(parsed.orderLogs) ? parsed.orderLogs : [];
+                } catch (err) {
+                    console.error('فشل تحميل البيانات من التخزين المحلي:', err);
+                    showToast('تعذر قراءة بعض البيانات المحفوظة، تم تهيئة الإعدادات الافتراضية', 'error');
+                }
+            },
+            save(showIndicator = true) {
+                try {
+                    const payload = {
+                        settings: appState.settings,
+                        suppliers: appState.suppliers,
+                        orderLogs: appState.orderLogs
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                    if (showIndicator) {
+                        this.pulseSaveIndicator();
+                    }
+                    return true;
+                } catch (err) {
+                    console.error('فشل الحفظ في التخزين المحلي:', err);
+                    showToast('تحذير: مساحة التخزين ممتلئة أو الحفظ مقيد في المتصفح!', 'error');
+                    return false;
+                }
+            },
+            pulseSaveIndicator() {
+                const badge = document.getElementById('saveStatusBadge');
+                if (!badge) return;
+                badge.textContent = 'جاري الحفظ...';
+                badge.classList.remove('opacity-70');
+                setTimeout(() => {
+                    badge.textContent = 'تم الحفظ ✓';
+                }, 300);
+            }
+        };
+
+        // =========================================================
+        // 2. نظام التحقق من الصلاحيات (Permissions Engine)
+        // =========================================================
+        function hasPermission(permKey) {
+            if (appState.settings.role === 'admin') return true;
+            return Boolean(appState.settings.permissions[permKey]);
+        }
+
+        function checkPermissionOrWarn(permKey, customMsg = null) {
+            if (hasPermission(permKey)) return true;
+            showToast(customMsg || 'عذراً، هذه الصلاحية مقيدة من قبل الإدارة (وضع الموظف)', 'error');
+            return false;
+        }
+
+        function applyPermissionsToUI() {
+            const isAdmin = appState.settings.role === 'admin';
+            const roleBtn = document.getElementById('roleSwitchBtn');
+            const roleIcon = document.getElementById('roleIcon');
+            const roleLabel = document.getElementById('roleLabel');
+
+            if (isAdmin) {
+                roleBtn.className = 'px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95 border bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
+                roleIcon.className = 'fa-solid fa-lock-open';
+                roleLabel.textContent = 'وضع المدير';
+            } else {
+                roleBtn.className = 'px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95 border bg-amber-500/15 border-amber-500/40 text-amber-300';
+                roleIcon.className = 'fa-solid fa-lock';
+                roleLabel.textContent = 'وضع الموظف';
+            }
+
+            // زر إضافة مورد في الرئيسية
+            const addSupBtn = document.getElementById('addSupplierMainBtn');
+            if (addSupBtn) {
+                if (!hasPermission('manageSuppliers')) {
+                    addSupBtn.classList.add('opacity-50');
+                } else {
+                    addSupBtn.classList.remove('opacity-50');
+                }
+            }
+
+            // تحديث واجهة تفاصيل المورد إذا كانت مفتوحة
+            if (appState.activeSupplierId) {
+                const canAddItems = hasPermission('addItems');
+                document.getElementById('addItemRestrictedBadge').classList.toggle('hidden', canAddItems);
+                document.getElementById('submitAddItemBtn').disabled = !canAddItems;
+                document.getElementById('submitAddItemBtn').classList.toggle('opacity-50', !canAddItems);
+
+                const notesInput = document.getElementById('orderNotesInput');
+                notesInput.readOnly = !hasPermission('editNotes');
+                notesInput.classList.toggle('opacity-60', !hasPermission('editNotes'));
+            }
+        }
+
+        function handleRoleToggleClick() {
+            if (appState.settings.role === 'admin') {
+                // التبديل إلى وضع الموظف مباشرة
+                setAppRole('employee');
+            } else {
+                // التبديل إلى وضع المدير يتطلب PIN إذا كان محدداً
+                if (appState.settings.adminPin && appState.settings.adminPin.length === 4) {
+                    promptAdminPinUnlock();
+                } else {
+                    setAppRole('admin');
+                }
+            }
+        }
+
+        function setAppRole(newRole) {
+            appState.settings.role = newRole;
+            SafeStorage.save();
+            applyPermissionsToUI();
+            if (appState.activeSupplierId) {
+                renderSupplierDetail();
+            } else {
+                renderHome();
+            }
+            if (!document.getElementById('settingsModal').classList.contains('hidden')) {
+                syncSettingsModalUI();
+            }
+            showToast(newRole === 'admin' ? 'تم التبديل إلى وضع المدير (صلاحيات كاملة)' : 'تم التفعيل: وضع الموظف / الكاشير');
+        }
+
+        function promptAdminPinUnlock() {
+            document.getElementById('pinVerifyInput').value = '';
+            document.getElementById('pinPromptModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('pinVerifyInput').focus(), 100);
+        }
+
+        function closePinPromptModal() {
+            document.getElementById('pinPromptModal').classList.add('hidden');
+        }
+
+        function verifyAdminPin(event) {
+            event.preventDefault();
+            const entered = document.getElementById('pinVerifyInput').value.trim();
+            if (entered === appState.settings.adminPin) {
+                closePinPromptModal();
+                setAppRole('admin');
+            } else {
+                showToast('رمز PIN غير صحيح!', 'error');
+                document.getElementById('pinVerifyInput').value = '';
+                document.getElementById('pinVerifyInput').focus();
+            }
+        }
+
+        // =========================================================
+        // 3. تهيئة التطبيق وتحديث الواجهات
+        // =========================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            SafeStorage.load();
+            applyDarkModeClass();
+            populateDropdowns();
+            applyPermissionsToUI();
+            renderHome();
+        });
+
+        function toggleDarkMode() {
+            appState.settings.darkMode = !appState.settings.darkMode;
+            SafeStorage.save();
+            applyDarkModeClass();
+        }
+
+        function applyDarkModeClass() {
+            const html = document.documentElement;
+            const icon = document.getElementById('darkModeIcon');
+            if (appState.settings.darkMode) {
+                html.classList.add('dark');
+                icon.className = 'fa-solid fa-sun text-amber-400';
+            } else {
+                html.classList.remove('dark');
+                icon.className = 'fa-solid fa-moon';
+            }
+        }
+
+        function populateDropdowns() {
+            // تعبئة قائمة الوحدات في نموذج إضافة مادة
+            const unitSelect = document.getElementById('itemUnitSelect');
+            if (unitSelect) {
+                unitSelect.innerHTML = appState.settings.units.map(u => 
+                    `<option value="${escapeHTML(u)}">${escapeHTML(u)}</option>`
+                ).join('') + `<option value="custom">+ وحدة أخرى...</option>`;
+            }
+
+            // تعبئة تصنيفات الموردين في الفلتر ونموذج المورد
+            const catFilter = document.getElementById('categoryFilterSelect');
+            const supCatInput = document.getElementById('supplierCategoryInput');
+            if (catFilter) {
+                const currentVal = catFilter.value;
+                catFilter.innerHTML = `<option value="all">جميع التصنيفات</option>` + 
+                    appState.settings.categories.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+                catFilter.value = currentVal || 'all';
+            }
+            if (supCatInput) {
+                supCatInput.innerHTML = appState.settings.categories.map(c => 
+                    `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`
+                ).join('');
+            }
+        }
+
+        // =========================================================
+        // 4. التنقل وعرض الشاشة الرئيسية
+        // =========================================================
+        function navigateHome() {
+            appState.activeSupplierId = null;
+            document.getElementById('supplierDetailView').classList.add('hidden');
+            document.getElementById('homeView').classList.remove('hidden');
+            document.getElementById('backBtn').classList.add('hidden');
+            document.getElementById('headerIcon').classList.remove('hidden');
+            document.getElementById('headerTitle').textContent = appState.settings.marketName || 'ماركت الخير';
+            document.getElementById('headerSubtitle').textContent = 'إدارة الموردين والطلبات الأسبوعية';
+            renderHome();
+        }
+
+        function openSupplierDetail(supplierId) {
+            const supplier = appState.suppliers.find(s => s.id === supplierId);
+            if (!supplier) return;
+
+            appState.activeSupplierId = supplierId;
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('supplierDetailView').classList.remove('hidden');
+            document.getElementById('backBtn').classList.remove('hidden');
+            document.getElementById('headerIcon').classList.add('hidden');
+            document.getElementById('headerTitle').textContent = supplier.name;
+            document.getElementById('headerSubtitle').textContent = supplier.company || supplier.category || 'قائمة النواقص';
+
+            document.getElementById('itemSearchInput').value = '';
+            applyPermissionsToUI();
+            renderSupplierDetail();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setSupplierStatusFilter(filter) {
+            appState.supplierStatusFilter = filter;
+            const allBtn = document.getElementById('filterAllTab');
+            const pendBtn = document.getElementById('filterPendingTab');
+
+            if (filter === 'all') {
+                allBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-emerald-600 transition';
+                pendBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-amber-400 transition flex items-center gap-1.5';
+            } else {
+                pendBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white transition flex items-center gap-1.5 shadow-sm';
+                allBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition';
+            }
+            renderSuppliers();
+        }
+
+        function renderHome() {
+            document.getElementById('headerTitle').textContent = appState.settings.marketName || 'ماركت الخير';
+            updateDashboardStats();
+            renderSuppliers();
+        }
+
+        function updateDashboardStats() {
+            const totalSuppliers = appState.suppliers.length;
+            let pendingSuppliers = 0;
+            let totalItems = 0;
+
+            appState.suppliers.forEach(sup => {
+                if (sup.items && sup.items.length > 0) {
+                    pendingSuppliers++;
+                    totalItems += sup.items.length;
+                }
+            });
+
+            document.getElementById('statTotalSuppliers').textContent = totalSuppliers;
+            document.getElementById('statPendingSuppliers').textContent = pendingSuppliers;
+            document.getElementById('statTotalItems').textContent = totalItems;
+        }
+
+        function renderSuppliers() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const catFilter = document.getElementById('categoryFilterSelect').value;
+            document.getElementById('clearSearchBtn').classList.toggle('hidden', query.length === 0);
+
+            const grid = document.getElementById('suppliersGrid');
+            const emptyState = document.getElementById('emptySuppliersState');
+
+            const filtered = appState.suppliers.filter(sup => {
+                const itemsCount = (sup.items || []).length;
+                if (appState.supplierStatusFilter === 'pending' && itemsCount === 0) return false;
+                if (catFilter !== 'all' && sup.category !== catFilter) return false;
+
+                if (!query) return true;
+                const matchName = sup.name.toLowerCase().includes(query);
+                const matchCompany = (sup.company || '').toLowerCase().includes(query);
+                const matchPhone = sup.phone.includes(query);
+                const matchItems = (sup.items || []).some(item => item.name.toLowerCase().includes(query));
+                return matchName || matchCompany || matchPhone || matchItems;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(sup => {
+                const itemsCount = sup.items ? sup.items.length : 0;
+                const firstLetter = sup.name.trim().charAt(0) || 'م';
+                const formattedPhone = `+${sup.countryCode} ${sup.phone}`;
+
+                const badgeHTML = itemsCount > 0 
+                    ? `<span class="bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1.5 shrink-0">
+                         <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                         ${itemsCount} نواقص
+                       </span>`
+                    : `<span class="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-semibold px-2.5 py-1 rounded-full shrink-0">مكتمل</span>`;
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm hover:shadow-md hover:border-emerald-400 dark:hover:border-emerald-600 transition flex flex-col justify-between group">
+                        <div onclick="openSupplierDetail('${sup.id}')" class="cursor-pointer">
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-slate-900 dark:bg-slate-800 text-emerald-400 font-bold text-lg flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition">
+                                        ${escapeHTML(firstLetter)}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="font-bold text-slate-800 dark:text-white text-base leading-snug truncate group-hover:text-emerald-600 transition">${escapeHTML(sup.name)}</h3>
+                                        <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                            ${sup.category ? `<span class="text-[11px] text-blue-600 dark:text-blue-400 font-semibold">${escapeHTML(sup.category)}</span>` : ''}
+                                            ${sup.company ? `<span class="text-[11px] text-slate-400">• ${escapeHTML(sup.company)}</span>` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                                ${badgeHTML}
+                            </div>
+                            <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono mb-4 bg-slate-50 dark:bg-slate-800/70 px-3 py-1.5 rounded-lg w-fit" dir="ltr">
+                                <i class="fa-solid fa-phone text-slate-400 text-[10px]"></i>
+                                <span>${escapeHTML(formattedPhone)}</span>
+                            </div>
+                        </div>
+
+                        <!-- أزرار البطاقة السفلية -->
+                        <div class="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                            <button onclick="openSupplierDetail('${sup.id}')" class="flex-1 bg-slate-900 dark:bg-slate-800 hover:bg-emerald-600 dark:hover:bg-emerald-600 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-list-check"></i>
+                                <span>قائمة النواقص</span>
+                            </button>
+                            <button onclick="quickWhatsAppChat('${sup.id}')" class="bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 font-bold py-2.5 px-3.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5" title="فتح محادثة واتساب مباشرة">
+                                <i class="fa-brands fa-whatsapp text-base"></i>
+                                <span>واتساب</span>
+                            </button>
+                            <button onclick="handleEditSupplierClick('${sup.id}')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 flex items-center justify-center transition" title="تعديل">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            renderSuppliers();
+        }
+
+        // =========================================================
+        // 5. إدارة الموردين وتنظيف أرقام الهواتف
+        // =========================================================
+        function cleanPhoneNumberForWhatsApp(countryCode, rawPhone) {
+            const cleanCode = String(countryCode || '964').replace(/\D/g, '');
+            // تحويل الأرقام العربية الهندية (٠١٢٣٤٥٦٧٨٩) إلى إنجليزية إن وجدت
+            const normalizedDigits = String(rawPhone || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+            let cleanPhone = normalizedDigits.replace(/\D/g, '');
+
+            // إزالة مفتاح الدولة إذا كتبه المستخدم مرتين
+            if (cleanPhone.startsWith(cleanCode)) {
+                cleanPhone = cleanPhone.substring(cleanCode.length);
+            }
+            // إزالة جميع الأصفار في بداية الرقم المحلي (مثل 0770 -> 770)
+            cleanPhone = cleanPhone.replace(/^0+/, '');
+            return { cleanCode, cleanPhone, full: cleanCode + cleanPhone };
+        }
+
+        function handleAddSupplierClick() {
+            if (!checkPermissionOrWarn('manageSuppliers', 'عذراً، إضافة الموردين مقيدة من الإدارة')) return;
+            openSupplierModal(null);
+        }
+
+        function handleEditSupplierClick(supplierId) {
+            if (!checkPermissionOrWarn('manageSuppliers', 'عذراً، تعديل بيانات الموردين مقيد من الإدارة')) return;
+            openSupplierModal(supplierId);
+        }
+
+        function openSupplierModal(supplierId = null) {
+            populateDropdowns();
+            const modal = document.getElementById('supplierModal');
+            const title = document.getElementById('supplierModalTitle');
+            const form = document.getElementById('supplierForm');
+            form.reset();
+
+            if (supplierId) {
+                const sup = appState.suppliers.find(s => s.id === supplierId);
+                if (!sup) return;
+                title.textContent = 'تعديل بيانات المورد';
+                document.getElementById('supplierIdInput').value = sup.id;
+                document.getElementById('supplierNameInput').value = sup.name;
+                document.getElementById('supplierCategoryInput').value = sup.category || appState.settings.categories[0];
+                document.getElementById('supplierCompanyInput').value = sup.company || '';
+                document.getElementById('countryCodeSelect').value = sup.countryCode || appState.settings.defaultCountryCode;
+                document.getElementById('supplierPhoneInput').value = sup.phone;
+            } else {
+                title.textContent = 'إضافة مورد جديد';
+                document.getElementById('supplierIdInput').value = '';
+                document.getElementById('countryCodeSelect').value = appState.settings.defaultCountryCode || '964';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeSupplierModal() {
+            document.getElementById('supplierModal').classList.add('hidden');
+        }
+
+        function saveSupplier(event) {
+            event.preventDefault();
+            if (!checkPermissionOrWarn('manageSuppliers')) return;
+
+            const id = document.getElementById('supplierIdInput').value;
+            const name = document.getElementById('supplierNameInput').value.trim();
+            const category = document.getElementById('supplierCategoryInput').value;
+            const company = document.getElementById('supplierCompanyInput').value.trim();
+            const rawCode = document.getElementById('countryCodeSelect').value;
+            const rawPhone = document.getElementById('supplierPhoneInput').value;
+
+            const { cleanCode, cleanPhone } = cleanPhoneNumberForWhatsApp(rawCode, rawPhone);
+
+            if (!name || cleanPhone.length < 6) {
+                showToast('يرجى إدخال اسم المورد ورقم هاتف صحيح (6 أرقام على الأقل)', 'error');
+                return;
+            }
+
+            if (id) {
+                const index = appState.suppliers.findIndex(s => s.id === id);
+                if (index !== -1) {
+                    appState.suppliers[index].name = name;
+                    appState.suppliers[index].category = category;
+                    appState.suppliers[index].company = company;
+                    appState.suppliers[index].countryCode = cleanCode;
+                    appState.suppliers[index].phone = cleanPhone;
+                }
+                showToast('تم تحديث بيانات المورد بنجاح');
+            } else {
+                appState.suppliers.unshift({
+                    id: 'sup_' + Date.now(),
+                    name,
+                    category,
+                    company,
+                    countryCode: cleanCode,
+                    phone: cleanPhone,
+                    notes: '',
+                    items: [],
+                    history: []
+                });
+                showToast('تمت إضافة المورد بنجاح');
+            }
+
+            SafeStorage.save();
+            closeSupplierModal();
+
+            if (appState.activeSupplierId) {
+                renderSupplierDetail();
+                const current = getActiveSupplier();
+                if (current) {
+                    document.getElementById('headerTitle').textContent = current.name;
+                    document.getElementById('headerSubtitle').textContent = current.company || current.category;
+                }
+            } else {
+                renderHome();
+            }
+        }
+
+        function editCurrentSupplier() {
+            if (!checkPermissionOrWarn('manageSuppliers', 'عذراً، تعديل المورد مقيد من الإدارة')) return;
+            if (appState.activeSupplierId) {
+                openSupplierModal(appState.activeSupplierId);
+            }
+        }
+
+        function confirmDeleteCurrentSupplier() {
+            if (!checkPermissionOrWarn('deleteSuppliers', 'عذراً، حذف الموردين مقيد من الإدارة')) return;
+            const sup = getActiveSupplier();
+            if (!sup) return;
+            openConfirmModal(
+                'حذف المورد نهائياً',
+                `هل أنت متأكد من حذف المورد "${sup.name}" وجميع قوائمه؟ لا يمكن التراجع عن هذا الإجراء.`,
+                () => {
+                    appState.suppliers = appState.suppliers.filter(s => s.id !== sup.id);
+                    SafeStorage.save();
+                    showToast('تم حذف المورد بنجاح');
+                    navigateHome();
+                }
+            );
+        }
+
+        // =========================================================
+        // 6. إدارة قائمة النواقص داخل صفحة المورد
+        // =========================================================
+        function getActiveSupplier() {
+            return appState.suppliers.find(s => s.id === appState.activeSupplierId);
+        }
+
+        function renderSupplierDetail() {
+            const sup = getActiveSupplier();
+            if (!sup) return navigateHome();
+
+            document.getElementById('detailAvatar').textContent = sup.name.trim().charAt(0) || 'م';
+            document.getElementById('detailName').textContent = sup.name;
+            
+            const catEl = document.getElementById('detailCategoryBadge');
+            if (sup.category) {
+                catEl.textContent = sup.category;
+                catEl.classList.remove('hidden');
+            } else {
+                catEl.classList.add('hidden');
+            }
+
+            const compEl = document.getElementById('detailCompany');
+            if (sup.company) {
+                compEl.textContent = sup.company;
+                compEl.classList.remove('hidden');
+            } else {
+                compEl.classList.add('hidden');
+            }
+
+            document.getElementById('detailPhone').textContent = `+${sup.countryCode} ${sup.phone}`;
+            document.getElementById('orderNotesInput').value = sup.notes || '';
+
+            renderSupplierHistory(sup);
+
+            const listContainer = document.getElementById('shortageItemsList');
+            const emptyState = document.getElementById('emptyItemsState');
+            const clearAllBtn = document.getElementById('clearAllItemsBtn');
+            const sendBtn = document.getElementById('sendWhatsAppOrderBtn');
+            const badge = document.getElementById('currentItemsBadge');
+
+            const allItems = sup.items || [];
+            badge.textContent = allItems.length;
+
+            const itemQuery = (document.getElementById('itemSearchInput').value || '').trim().toLowerCase();
+            const displayedItems = itemQuery 
+                ? allItems.filter(i => i.name.toLowerCase().includes(itemQuery) || (i.note || '').toLowerCase().includes(itemQuery))
+                : allItems;
+
+            if (allItems.length === 0) {
+                listContainer.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                clearAllBtn.classList.add('hidden');
+                sendBtn.disabled = true;
+            } else {
+                emptyState.classList.add('hidden');
+                clearAllBtn.classList.remove('hidden');
+                sendBtn.disabled = false;
+
+                if (displayedItems.length === 0) {
+                    listContainer.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">لا توجد نتائج مطابقة للبحث داخل القائمة</p>`;
+                    return;
+                }
+
+                listContainer.innerHTML = displayedItems.map((item, idx) => `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3 transition hover:border-emerald-400">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-extrabold flex items-center justify-center shrink-0">
+                                ${idx + 1}
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <h4 class="font-bold text-slate-800 dark:text-white text-sm sm:text-base truncate">${escapeHTML(item.name)}</h4>
+                                <div class="flex items-center gap-2 flex-wrap mt-0.5">
+                                    <span class="inline-block text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/70 px-2 py-0.5 rounded-md">
+                                        ${escapeHTML(item.unit)}
+                                    </span>
+                                    ${item.note ? `<span class="text-xs text-amber-600 dark:text-amber-400 truncate"><i class="fa-regular fa-comment-dots ml-1"></i>${escapeHTML(item.note)}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- أزرار التحكم بالكمية (+ و -) وأزرار التعديل والحذف -->
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/80 dark:border-slate-700">
+                                <button onclick="changeItemQty('${item.id}', -1)" class="w-9 h-9 rounded-lg bg-white dark:bg-slate-900 hover:bg-red-50 hover:text-red-600 active:scale-90 text-slate-700 dark:text-slate-200 font-extrabold text-lg shadow-sm transition flex items-center justify-center" title="إنقاص الكمية">
+                                    <i class="fa-solid fa-minus text-xs"></i>
+                                </button>
+                                <span class="w-10 text-center font-extrabold text-base text-slate-800 dark:text-white select-none">${item.qty}</span>
+                                <button onclick="changeItemQty('${item.id}', 1)" class="w-9 h-9 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-90 text-white font-extrabold text-lg shadow-sm transition flex items-center justify-center" title="زيادة الكمية">
+                                    <i class="fa-solid fa-plus text-xs"></i>
+                                </button>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row gap-1">
+                                <button onclick="openEditItemModal('${item.id}')" class="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-slate-200 text-slate-500 dark:text-slate-300 flex items-center justify-center transition" title="تعديل">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="removeItem('${item.id}')" class="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-950/50 hover:bg-red-100 text-red-500 flex items-center justify-center transition" title="حذف">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function adjustInitialQty(delta) {
+            const input = document.getElementById('itemQtyInput');
+            let val = parseInt(input.value) || 1;
+            val = Math.max(1, val + delta);
+            input.value = val;
+        }
+
+        function toggleCustomUnit() {
+            const select = document.getElementById('itemUnitSelect');
+            const customInput = document.getElementById('customUnitInput');
+            if (select.value === 'custom') {
+                customInput.classList.remove('hidden');
+                customInput.required = true;
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+                customInput.required = false;
+            }
+        }
+
+        function handleAddItem(event) {
+            event.preventDefault();
+            if (!checkPermissionOrWarn('addItems', 'عذراً، إضافة مواد جديدة مقيد من الإدارة')) return;
+
+            const sup = getActiveSupplier();
+            if (!sup) return;
+
+            const nameInput = document.getElementById('itemNameInput');
+            const unitSelect = document.getElementById('itemUnitSelect');
+            const customUnitInput = document.getElementById('customUnitInput');
+            const qtyInput = document.getElementById('itemQtyInput');
+            const noteInput = document.getElementById('itemNoteInput');
+
+            const name = nameInput.value.trim();
+            const unit = unitSelect.value === 'custom' ? customUnitInput.value.trim() : unitSelect.value;
+            const qty = Math.max(1, parseInt(qtyInput.value) || 1);
+            const note = noteInput.value.trim();
+
+            if (!name || !unit) {
+                showToast('يرجى إدخال اسم المادة والوحدة', 'error');
+                return;
+            }
+
+            addOrIncrementItem(sup, name, qty, unit, note);
+
+            nameInput.value = '';
+            noteInput.value = '';
+            qtyInput.value = '1';
+            if (unitSelect.value === 'custom') {
+                customUnitInput.value = '';
+            }
+            nameInput.focus();
+        }
+
+        function addOrIncrementItem(sup, name, qty, unit, note = '') {
+            if (!sup.items) sup.items = [];
+            if (!sup.history) sup.history = [];
+
+            const existingItem = sup.items.find(
+                i => i.name.trim().toLowerCase() === name.toLowerCase() && i.unit === unit
+            );
+
+            if (existingItem) {
+                existingItem.qty += qty;
+                if (note) existingItem.note = note;
+                showToast(`تمت زيادة كمية "${name}" إلى ${existingItem.qty}`);
+            } else {
+                sup.items.push({
+                    id: 'itm_' + Date.now() + Math.random().toString(36).substr(2, 4),
+                    name,
+                    qty,
+                    unit,
+                    note
+                });
+                showToast(`تمت إضافة "${name}" للقائمة`);
+            }
+
+            const inHistory = sup.history.some(h => h.name.toLowerCase() === name.toLowerCase() && h.unit === unit);
+            if (!inHistory) {
+                sup.history.unshift({ name, unit });
+                if (sup.history.length > 30) sup.history.pop();
+            }
+
+            SafeStorage.save();
+            renderSupplierDetail();
+        }
+
+        function changeItemQty(itemId, delta) {
+            if (!checkPermissionOrWarn('editQuantities', 'عذراً، تعديل الكميات مقيد من الإدارة')) return;
+            const sup = getActiveSupplier();
+            if (!sup) return;
+            const item = sup.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            const newQty = item.qty + delta;
+            if (newQty <= 0) {
+                removeItem(itemId);
+            } else {
+                item.qty = newQty;
+                SafeStorage.save();
+                renderSupplierDetail();
+            }
+        }
+
+        function removeItem(itemId) {
+            if (!checkPermissionOrWarn('deleteItems', 'عذراً، حذف المواد مقيد من الإدارة')) return;
+            const sup = getActiveSupplier();
+            if (!sup) return;
+            sup.items = sup.items.filter(i => i.id !== itemId);
+            SafeStorage.save();
+            renderSupplierDetail();
+            showToast('تم حذف المادة من القائمة');
+        }
+
+        function confirmClearCurrentItems() {
+            if (!checkPermissionOrWarn('deleteItems', 'عذراً، تصفير القائمة مقيد من الإدارة')) return;
+            const sup = getActiveSupplier();
+            if (!sup || sup.items.length === 0) return;
+            openConfirmModal(
+                'تصفير قائمة النواقص',
+                'هل تريد مسح جميع المواد من قائمة النواقص الحالية؟ (ستبقى أسماء المواد محفوظة في المواد المعتادة)',
+                () => {
+                    sup.items = [];
+                    SafeStorage.save();
+                    renderSupplierDetail();
+                    showToast('تم تصفير القائمة بنجاح');
+                }
+            );
+        }
+
+        function openEditItemModal(itemId) {
+            if (!checkPermissionOrWarn('editNotes', 'عذراً، تعديل تفاصيل المواد مقيد من الإدارة')) return;
+            const sup = getActiveSupplier();
+            if (!sup) return;
+            const item = sup.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            document.getElementById('editItemIdInput').value = item.id;
+            document.getElementById('editItemNameInput').value = item.name;
+            document.getElementById('editItemQtyInput').value = item.qty;
+            document.getElementById('editItemUnitInput').value = item.unit;
+            document.getElementById('editItemNoteInput').value = item.note || '';
+
+            document.getElementById('editItemModal').classList.remove('hidden');
+        }
+
+        function closeEditItemModal() {
+            document.getElementById('editItemModal').classList.add('hidden');
+        }
+
+        function saveEditedItem(event) {
+            event.preventDefault();
+            const sup = getActiveSupplier();
+            if (!sup) return;
+
+            const id = document.getElementById('editItemIdInput').value;
+            const name = document.getElementById('editItemNameInput').value.trim();
+            const qty = Math.max(1, parseInt(document.getElementById('editItemQtyInput').value) || 1);
+            const unit = document.getElementById('editItemUnitInput').value.trim();
+            const note = document.getElementById('editItemNoteInput').value.trim();
+
+            const item = sup.items.find(i => i.id === id);
+            if (item && name && unit) {
+                item.name = name;
+                item.qty = qty;
+                item.unit = unit;
+                item.note = note;
+                SafeStorage.save();
+                renderSupplierDetail();
+                closeEditItemModal();
+                showToast('تم تحديث المادة بنجاح');
+            }
+        }
+
+        function renderSupplierHistory(sup) {
+            const section = document.getElementById('historySection');
+            const container = document.getElementById('historyChipsContainer');
+
+            if (!sup.history || sup.history.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            section.classList.remove('hidden');
+            container.innerHTML = sup.history.map((h, index) => `
+                <button type="button" onclick="quickAddFromHistory(${index})" 
+                        class="bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 active:scale-95 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 rounded-full px-3 py-1 text-xs font-semibold transition flex items-center gap-1">
+                    <i class="fa-solid fa-plus text-[10px] text-emerald-600"></i>
+                    <span>${escapeHTML(h.name)}</span>
+                    <span class="text-[10px] text-slate-400">(${escapeHTML(h.unit)})</span>
+                </button>
+            `).join('');
+        }
+
+        function quickAddFromHistory(historyIndex) {
+            if (!checkPermissionOrWarn('addItems', 'عذراً، إضافة المواد مقيدة من الإدارة')) return;
+            const sup = getActiveSupplier();
+            if (!sup || !sup.history[historyIndex]) return;
+            const item = sup.history[historyIndex];
+            addOrIncrementItem(sup, item.name, 1, item.unit);
+        }
+
+        function clearSupplierHistory() {
+            if (!checkPermissionOrWarn('deleteItems')) return;
+            const sup = getActiveSupplier();
+            if (!sup) return;
+            openConfirmModal(
+                'مسح المواد المعتادة',
+                'هل تريد مسح أزرار الاختيار السريع لهذا المورد؟',
+                () => {
+                    sup.history = [];
+                    SafeStorage.save();
+                    renderSupplierDetail();
+                    showToast('تم مسح السجل');
+                }
+            );
+        }
+
+        function saveOrderNotes() {
+            if (!hasPermission('editNotes')) return;
+            const sup = getActiveSupplier();
+            if (!sup) return;
+            sup.notes = document.getElementById('orderNotesInput').value;
+            SafeStorage.save();
+        }
+
+        // =========================================================
+        // 7. نظام الواتساب وتوليد الرسائل المخصصة (iOS & Android Safe)
+        // =========================================================
+        function openWhatsAppURL(fullPhone, textMessage) {
+            const encodedText = encodeURIComponent(textMessage);
+            const url = `https://wa.me/${fullPhone}?text=${encodedText}`;
+            // استخدام رابط ديناميكي لضمان عدم حظر النوافذ المنبثقة على Safari و Chrome
+            const link = document.createElement('a');
+            link.href = url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function quickWhatsAppChat(supplierId) {
+            const sup = appState.suppliers.find(s => s.id === supplierId);
+            if (!sup) return;
+            const { full } = cleanPhoneNumberForWhatsApp(sup.countryCode, sup.phone);
+            const greeting = `السلام عليكم أخ ${sup.name}، معك ${appState.settings.marketName}`;
+            openWhatsAppURL(full, greeting);
+        }
+
+        function openDirectWhatsApp() {
+            if (appState.activeSupplierId) {
+                quickWhatsAppChat(appState.activeSupplierId);
+            }
+        }
+
+        function generateOrderWhatsAppText(sup) {
+            const s = appState.settings;
+            const today = new Date();
+            const dateStr = today.toLocaleDateString('ar-IQ', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'numeric',
+                day: 'numeric'
+            });
+
+            let lines = [];
+            if (s.waGreeting) lines.push(s.waGreeting);
+            lines.push(`*طلبية جديدة من: ${s.marketName}*`);
+            if (s.marketAddress) lines.push(`📍 العنوان: ${s.marketAddress}`);
+            if (s.marketPhone) lines.push(`📞 هاتف الماركت: ${s.marketPhone}`);
+            if (s.waShowDate) lines.push(`📅 التاريخ: ${dateStr}`);
+            lines.push(`👤 المندوب: ${sup.name}`);
+            lines.push(`────────────────────`);
+            lines.push(`*قائمة المواد المطلوبة:*`);
+
+            sup.items.forEach((item, index) => {
+                const prefix = s.waNumbered ? `${index + 1}. ` : `• `;
+                const notePart = item.note ? ` _(${item.note})_` : '';
+                lines.push(`${prefix}*${item.name}* ⬅️ العدد: *(${item.qty} ${item.unit})*${notePart}`);
+            });
+
+            lines.push(`────────────────────`);
+            lines.push(`📦 إجمالي الأصناف: *${sup.items.length}*`);
+
+            if (sup.notes && sup.notes.trim() !== '') {
+                lines.push(`📝 *ملاحظات:* ${sup.notes.trim()}`);
+            }
+
+            if (s.waFooter) {
+                lines.push(`\n${s.waFooter}`);
+            }
+
+            return lines.join('\n');
+        }
+
+        function copyDirectOrderText() {
+            const sup = getActiveSupplier();
+            if (!sup || !sup.items || sup.items.length === 0) {
+                showToast('قائمة النواقص فارغة!', 'error');
+                return;
+            }
+            const text = generateOrderWhatsAppText(sup);
+            copyTextToClipboard(text, 'تم نسخ نص الطلبية إلى الحافظة ✓');
+        }
+
+        function openWhatsAppPreviewModal() {
+            if (!checkPermissionOrWarn('sendWhatsApp', 'عذراً، إرسال الطلبيات عبر واتساب مقيد من الإدارة')) return;
+
+            const sup = getActiveSupplier();
+            if (!sup || !sup.items || sup.items.length === 0) {
+                showToast('قائمة النواقص فارغة! أضف مواد أولاً', 'error');
+                return;
+            }
+
+            const { full } = cleanPhoneNumberForWhatsApp(sup.countryCode, sup.phone);
+            document.getElementById('previewRecipientPhone').textContent = `+${full}`;
+            document.getElementById('whatsappMessagePreviewBox').textContent = generateOrderWhatsAppText(sup);
+
+            // ضبط حالة مربع التصفير بناءً على إعدادات المتجر وصلاحية الحذف
+            const resetCheckbox = document.getElementById('resetAfterSendCheckbox');
+            const resetContainer = document.getElementById('resetAfterSendContainer');
+            if (!hasPermission('deleteItems')) {
+                resetCheckbox.checked = false;
+                resetContainer.classList.add('hidden');
+            } else {
+                resetContainer.classList.remove('hidden');
+                resetCheckbox.checked = appState.settings.afterSendBehavior === 'ask_checked';
+            }
+
+            document.getElementById('whatsappPreviewModal').classList.remove('hidden');
+        }
+
+        function closeWhatsAppPreviewModal() {
+            document.getElementById('whatsappPreviewModal').classList.add('hidden');
+        }
+
+        function copyMessageText() {
+            const text = document.getElementById('whatsappMessagePreviewBox').textContent;
+            copyTextToClipboard(text, 'تم نسخ نص الطلبية بنجاح ✓');
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = text;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('تعذر النسخ التلقائي', 'error');
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        function executeWhatsAppSend() {
+            if (!checkPermissionOrWarn('sendWhatsApp')) return;
+            const sup = getActiveSupplier();
+            if (!sup) return;
+
+            const messageText = document.getElementById('whatsappMessagePreviewBox').textContent;
+            const shouldReset = document.getElementById('resetAfterSendCheckbox').checked && hasPermission('deleteItems');
+            const { full } = cleanPhoneNumberForWhatsApp(sup.countryCode, sup.phone);
+
+            // تسجيل الطلبية في سجل الطلبيات المرسلة
+            appState.orderLogs.unshift({
+                id: 'log_' + Date.now(),
+                supplierName: sup.name,
+                phone: full,
+                date: new Date().toLocaleString('ar-IQ'),
+                itemsCount: sup.items.length,
+                messageText: messageText
+            });
+            if (appState.orderLogs.length > 50) appState.orderLogs.pop();
+
+            // فتح واتساب
+            openWhatsAppURL(full, messageText);
+
+            if (shouldReset) {
+                sup.items = [];
+                sup.notes = '';
+                showToast('تم فتح واتساب وتصفير القائمة وحفظها في السجل');
+            } else {
+                showToast('تم فتح واتساب وحفظ الطلبية في السجل');
+            }
+
+            SafeStorage.save();
+            renderSupplierDetail();
+            closeWhatsAppPreviewModal();
+        }
+
+        // =========================================================
+        // 8. نافذة الإعدادات وإدارة الصلاحيات (4 تبويبات)
+        // =========================================================
+        function openSettingsModal() {
+            switchSettingsTab('permissions');
+            syncSettingsModalUI();
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function switchSettingsTab(tabName) {
+            document.querySelectorAll('.settings-tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.settings-tab-btn').forEach(btn => {
+                btn.classList.remove('border-emerald-600', 'text-emerald-600');
+                btn.classList.add('border-transparent', 'text-slate-500');
+            });
+
+            document.getElementById(`tabContent_${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tabBtn_${tabName}`);
+            activeBtn.classList.remove('border-transparent', 'text-slate-500');
+            activeBtn.classList.add('border-emerald-600', 'text-emerald-600');
+
+            if (tabName === 'units') renderUnitsAndCategoriesSettings();
+            if (tabName === 'backup') renderOrderLogs();
+        }
+
+        function syncSettingsModalUI() {
+            const s = appState.settings;
+            const isAdmin = s.role === 'admin';
+
+            // إظهار/إخفاء قفل الموظف في تبويب الصلاحيات
+            document.getElementById('employeeLockBanner').classList.toggle('hidden', isAdmin);
+            const controls = document.getElementById('adminSecurityControls');
+            if (isAdmin) {
+                controls.classList.remove('opacity-50', 'pointer-events-none');
+            } else {
+                controls.classList.add('opacity-50', 'pointer-events-none');
+            }
+
+            // أزرار تبديل الدور داخل الإعدادات
+            document.getElementById('setRoleAdminBtn').className = isAdmin 
+                ? 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm' 
+                : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-500';
+            document.getElementById('setRoleEmployeeBtn').className = !isAdmin 
+                ? 'px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-white shadow-sm' 
+                : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-500';
+
+            document.getElementById('adminPinInput').value = s.adminPin || '';
+
+            // مزامنة مفاتيح الصلاحيات
+            Object.keys(DEFAULT_PERMISSIONS).forEach(key => {
+                const checkbox = document.getElementById(`perm_${key}`);
+                if (checkbox) checkbox.checked = Boolean(s.permissions[key]);
+            });
+
+            // مزامنة تبويب المتجر والرسائل
+            document.getElementById('set_marketName').value = s.marketName || '';
+            document.getElementById('set_marketPhone').value = s.marketPhone || '';
+            document.getElementById('set_marketAddress').value = s.marketAddress || '';
+            document.getElementById('set_defaultCountryCode').value = s.defaultCountryCode || '964';
+            document.getElementById('set_waGreeting').value = s.waGreeting || '';
+            document.getElementById('set_waFooter').value = s.waFooter || '';
+            document.getElementById('set_waShowDate').checked = Boolean(s.waShowDate);
+            document.getElementById('set_waNumbered').checked = Boolean(s.waNumbered);
+            document.getElementById('set_afterSendBehavior').value = s.afterSendBehavior || 'ask_checked';
+
+            // قفل أزرار النسخ الاحتياطي إذا لم تكن لديه صلاحية
+            const backupContainer = document.getElementById('backupActionsContainer');
+            if (!hasPermission('manageBackup')) {
+                backupContainer.classList.add('opacity-50', 'pointer-events-none');
+            } else {
+                backupContainer.classList.remove('opacity-50', 'pointer-events-none');
+            }
+        }
+
+        function saveAdminPin() {
+            if (appState.settings.role !== 'admin') return;
+            const rawPin = document.getElementById('adminPinInput').value.trim();
+            if (rawPin !== '' && !/^\d{4}$/.test(rawPin)) {
+                showToast('يجب أن يتكون رمز PIN من 4 أرقام بالضبط (أو اتركه فارغاً لإلغاء القفل)', 'error');
+                return;
+            }
+            appState.settings.adminPin = rawPin;
+            SafeStorage.save();
+            showToast(rawPin ? 'تم حفظ رمز PIN للمدير بنجاح 🔒' : 'تم إلغاء رمز PIN');
+        }
+
+        function updatePermission(permKey, isAllowed) {
+            if (appState.settings.role !== 'admin') return;
+            appState.settings.permissions[permKey] = isAllowed;
+            SafeStorage.save();
+            applyPermissionsToUI();
+            showToast('تم تحديث الصلاحية');
+        }
+
+        function resetDefaultPermissions() {
+            if (appState.settings.role !== 'admin') return;
+            appState.settings.permissions = { ...DEFAULT_PERMISSIONS };
+            SafeStorage.save();
+            syncSettingsModalUI();
+            applyPermissionsToUI();
+            showToast('تمت استعادة الصلاحيات الافتراضية');
+        }
+
+        function saveStoreAndTemplateSettings() {
+            const s = appState.settings;
+            s.marketName = document.getElementById('set_marketName').value.trim() || 'ماركت الخير';
+            s.marketPhone = document.getElementById('set_marketPhone').value.trim();
+            s.marketAddress = document.getElementById('set_marketAddress').value.trim();
+            s.defaultCountryCode = document.getElementById('set_defaultCountryCode').value;
+            s.waGreeting = document.getElementById('set_waGreeting').value.trim();
+            s.waFooter = document.getElementById('set_waFooter').value.trim();
+            s.waShowDate = document.getElementById('set_waShowDate').checked;
+            s.waNumbered = document.getElementById('set_waNumbered').checked;
+            s.afterSendBehavior = document.getElementById('set_afterSendBehavior').value;
+
+            SafeStorage.save();
+            if (!appState.activeSupplierId) {
+                document.getElementById('headerTitle').textContent = s.marketName;
+            }
+            showToast('تم حفظ إعدادات المتجر وقالب الرسائل ✓');
+        }
+
+        // إدارة الوحدات والأقسام
+        function renderUnitsAndCategoriesSettings() {
+            const unitsContainer = document.getElementById('settingsUnitsList');
+            unitsContainer.innerHTML = appState.settings.units.map((u, idx) => `
+                <span class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2">
+                    <span>${escapeHTML(u)}</span>
+                    ${appState.settings.units.length > 1 ? `<button onclick="removeCustomUnitOption(${idx})" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                </span>
+            `).join('');
+
+            const catsContainer = document.getElementById('settingsCategoriesList');
+            catsContainer.innerHTML = appState.settings.categories.map((c, idx) => `
+                <span class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2">
+                    <span>${escapeHTML(c)}</span>
+                    ${appState.settings.categories.length > 1 ? `<button onclick="removeCustomCategoryOption(${idx})" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                </span>
+            `).join('');
+        }
+
+        function addCustomUnitOption() {
+            const input = document.getElementById('newUnitInput');
+            const val = input.value.trim();
+            if (!val) return;
+            if (!appState.settings.units.includes(val)) {
+                appState.settings.units.push(val);
+                SafeStorage.save();
+                populateDropdowns();
+                renderUnitsAndCategoriesSettings();
+                showToast(`تمت إضافة وحدة "${val}"`);
+            }
+            input.value = '';
+        }
+
+        function removeCustomUnitOption(idx) {
+            appState.settings.units.splice(idx, 1);
+            SafeStorage.save();
+            populateDropdowns();
+            renderUnitsAndCategoriesSettings();
+        }
+
+        function addCustomCategoryOption() {
+            const input = document.getElementById('newCategoryInput');
+            const val = input.value.trim();
+            if (!val) return;
+            if (!appState.settings.categories.includes(val)) {
+                appState.settings.categories.push(val);
+                SafeStorage.save();
+                populateDropdowns();
+                renderUnitsAndCategoriesSettings();
+                showToast(`تمت إضافة تصنيف "${val}"`);
+            }
+            input.value = '';
+        }
+
+        function removeCustomCategoryOption(idx) {
+            appState.settings.categories.splice(idx, 1);
+            SafeStorage.save();
+            populateDropdowns();
+            renderUnitsAndCategoriesSettings();
+        }
+
+        // سجل الطلبيات المرسلة
+        function renderOrderLogs() {
+            const list = document.getElementById('orderLogsList');
+            if (!appState.orderLogs || appState.orderLogs.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-slate-50 dark:bg-slate-800/40 rounded-2xl">لا توجد طلبيات مرسلة مسجلة حتى الآن</p>`;
+                return;
+            }
+            list.innerHTML = appState.orderLogs.map((log, idx) => `
+                <div class="bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-xs font-extrabold text-slate-800 dark:text-white truncate">${escapeHTML(log.supplierName)}</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${escapeHTML(log.date)} • (${log.itemsCount} أصناف)</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="copyLoggedOrder(${idx})" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 rounded-lg text-[11px] font-bold hover:border-emerald-500 transition">
+                            نسخ
+                        </button>
+                        <button onclick="resendLoggedOrder(${idx})" class="bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold hover:bg-emerald-700 transition">
+                            إعادة إرسال
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copyLoggedOrder(idx) {
+            const log = appState.orderLogs[idx];
+            if (log) copyTextToClipboard(log.messageText, 'تم نسخ الطلبية السابقة');
+        }
+
+        function resendLoggedOrder(idx) {
+            const log = appState.orderLogs[idx];
+            if (log) openWhatsAppURL(log.phone, log.messageText);
+        }
+
+        function confirmClearOrderLogs() {
+            if (!checkPermissionOrWarn('manageBackup')) return;
+            openConfirmModal('مسح سجل الطلبيات', 'هل تريد مسح سجل الطلبيات المرسلة سابقاً؟', () => {
+                appState.orderLogs = [];
+                SafeStorage.save();
+                renderOrderLogs();
+                showToast('تم مسح سجل الطلبيات');
+            });
+        }
+
+        // =========================================================
+        // 9. النسخ الاحتياطي والاستعادة وإعادة الضبط
+        // =========================================================
+        function exportBackupJSON() {
+            if (!checkPermissionOrWarn('manageBackup')) return;
+            const dataStr = JSON.stringify({
+                version: '2.0',
+                exportDate: new Date().toISOString(),
+                settings: appState.settings,
+                suppliers: appState.suppliers,
+                orderLogs: appState.orderLogs
+            }, null, 2);
+
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateTag = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `نسخة_احتياطية_الماركت_${dateTag}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('تم تنزيل ملف النسخة الاحتياطية بنجاح ✓');
+        }
+
+        function importBackupJSON(event) {
+            if (!checkPermissionOrWarn('manageBackup')) return;
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.suppliers)) {
+                        if (imported.settings) {
+                            appState.settings = {
+                                ...JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+                                ...imported.settings,
+                                permissions: {
+                                    ...DEFAULT_PERMISSIONS,
+                                    ...(imported.settings.permissions || {})
+                                }
+                            };
+                        }
+                        appState.suppliers = imported.suppliers;
+                        appState.orderLogs = Array.isArray(imported.orderLogs) ? imported.orderLogs : [];
+                        SafeStorage.save();
+                        applyDarkModeClass();
+                        populateDropdowns();
+                        applyPermissionsToUI();
+                        closeSettingsModal();
+                        navigateHome();
+                        showToast('تمت استعادة النسخة الاحتياطية بنجاح! 🎉');
+                    } else {
+                        showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+                    }
+                } catch (err) {
+                    showToast('خطأ في قراءة الملف، تأكد من اختيار ملف JSON صحيح', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function confirmResetDemoData() {
+            if (!checkPermissionOrWarn('manageBackup')) return;
+            closeSettingsModal();
+            openConfirmModal(
+                'تحميل البيانات التجريبية',
+                'سيتم استبدال قائمة الموردين الحالية بالبيانات التجريبية الافتراضية. هل أنت متأكد؟',
+                () => {
+                    appState.suppliers = JSON.parse(JSON.stringify(DEMO_SUPPLIERS));
+                    SafeStorage.save();
+                    navigateHome();
+                    showToast('تم تحميل البيانات التجريبية');
+                }
+            );
+        }
+
+        function confirmClearAllSystemData() {
+            if (!checkPermissionOrWarn('manageBackup')) return;
+            closeSettingsModal();
+            openConfirmModal(
+                'مسح جميع البيانات بالكامل',
+                'تحذير: سيتم حذف جميع الموردين وقوائم النواقص والسجل للبدء من الصفر. هل أنت متأكد؟',
+                () => {
+                    appState.suppliers = [];
+                    appState.orderLogs = [];
+                    SafeStorage.save();
+                    navigateHome();
+                    showToast('تم مسح جميع البيانات، التطبيق جاهز لإضافة مورديك');
+                }
+            );
+        }
+
+        // =========================================================
+        // 10. أدوات مساعدة (Toast, Confirm Modal, XSS Security)
+        // =========================================================
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            pendingConfirmCallback = onConfirm;
+            document.getElementById('customConfirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('customConfirmModal').classList.add('hidden');
+            pendingConfirmCallback = null;
+        }
+
+        document.getElementById('confirmActionBtn').addEventListener('click', () => {
+            if (typeof pendingConfirmCallback === 'function') {
+                pendingConfirmCallback();
+            }
+            closeConfirmModal();
+        });
+
+        let toastTimeout;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toastNotification');
+            const textEl = document.getElementById('toastText');
+            const iconEl = document.getElementById('toastIcon');
+
+            textEl.textContent = message;
+            if (type === 'error') {
+                iconEl.className = 'fa-solid fa-circle-exclamation text-red-400 shrink-0';
+            } else {
+                iconEl.className = 'fa-solid fa-circle-check text-emerald-400 shrink-0';
+            }
+
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-2');
+            }, 3200);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.toString()
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
